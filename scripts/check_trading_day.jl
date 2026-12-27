@@ -1,7 +1,7 @@
 # Preflight: exit 0 if today is an NYSE trading day per Alpaca's /calendar
 # endpoint, exit 1 otherwise. Used by pull_options_eod.sh to skip holidays.
 
-using Alpaca
+using AlpacaSDK
 using Dates
 
 client = load_client()

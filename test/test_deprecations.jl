@@ -51,7 +51,7 @@ end
         bars = Bar[Bar("AAPL", DateTime(2025, 1, 2), 1.0, 2.0, 0.5, 1.5, 100.0, 10, 1.2)]
         path = tempname() * ".csv"
         @test_deprecated write_bars_csv(path, bars)
-        Alpaca._write_bars_csv(path, bars)
+        AlpacaSDK._write_bars_csv(path, bars)
         @test_deprecated read_bars_csv(path)
         rm(path; force = true)
     end

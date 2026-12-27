@@ -1,6 +1,6 @@
 # Crypto data
 
-These models read the prices of crypto pairs, such as `"BTC/USD"`. Every example on this page assumes `using Alpaca`, `using Dates`, and `client = load_client()`.
+These models read the prices of crypto pairs, such as `"BTC/USD"`. Every example on this page assumes `using AlpacaSDK`, `using Dates`, and `client = load_client()`.
 
 | Model | What it reads or does |
 |---|---|

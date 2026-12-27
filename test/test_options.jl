@@ -226,13 +226,13 @@ end
 end
 
 @testset "client: options_data_url derivation" begin
-    c1 = Alpaca.AlpacaClient("https://paper-api.alpaca.markets/v2",
+    c1 = AlpacaSDK.AlpacaClient("https://paper-api.alpaca.markets/v2",
                              "https://data.alpaca.markets/v2",
                              "K", "S")
     @test c1.options_data_url == "https://data.alpaca.markets/v1beta1"
 
     # Non-v2 base (mock) — reuse as-is
-    c2 = Alpaca.AlpacaClient("http://127.0.0.1:1234",
+    c2 = AlpacaSDK.AlpacaClient("http://127.0.0.1:1234",
                              "http://127.0.0.1:1234",
                              "K", "S")
     @test c2.options_data_url == "http://127.0.0.1:1234"

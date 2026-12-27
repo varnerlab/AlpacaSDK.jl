@@ -1,6 +1,6 @@
 # Orders and positions
 
-An order model says what to trade, and the trading verbs on the [Trading](../api/trading.md) page send it. The endpoint models read the orders and the positions of the account, replace an open order, and exercise an option. Every example on this page assumes `using Alpaca`, `using Dates`, and `client = load_client()`.
+An order model says what to trade, and the trading verbs on the [Trading](../api/trading.md) page send it. The endpoint models read the orders and the positions of the account, replace an open order, and exercise an option. Every example on this page assumes `using AlpacaSDK`, `using Dates`, and `client = load_client()`.
 
 | Model | What it reads or does |
 |---|---|

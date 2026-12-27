@@ -26,7 +26,7 @@
 # Run from the repo root (defaults to the three lost sessions):
 #   julia --project=. scripts/backfill_options_eod.jl [YYYY-MM-DD ...]
 
-using Alpaca
+using AlpacaSDK
 using Dates
 
 const DATES = isempty(ARGS) ? [Date(2026, 6, 5), Date(2026, 6, 8), Date(2026, 6, 9)] :
@@ -104,7 +104,7 @@ for D in DATES
     for T in TICKERS
         # Underlying session bar for D — without it the row tail is meaningless.
         und_map  = get_bars(client, T, "1Day"; start = D, finish = D + Day(1))
-        und_list = [b for b in get(und_map, T, Alpaca.Bar[]) if Date(b.t) == D]
+        und_list = [b for b in get(und_map, T, AlpacaSDK.Bar[]) if Date(b.t) == D]
         if isempty(und_list)
             println("  $T: no underlying bar for $D — skipped")
             continue
@@ -112,7 +112,7 @@ for D in DATES
         und = und_list[end]
 
         # Contract universe as of D: expired ones have moved to "inactive".
-        contracts = Alpaca.OptionContract[]
+        contracts = AlpacaSDK.OptionContract[]
         for st in ("active", "inactive")
             append!(contracts, list_option_contracts(client;
                 underlying_symbols  = T,
@@ -122,7 +122,7 @@ for D in DATES
         end
         unique!(c -> c.symbol, contracts)
 
-        bucketed = Tuple{Int,Alpaca.OptionContract}[]
+        bucketed = Tuple{Int,AlpacaSDK.OptionContract}[]
         for c in contracts
             dte = Dates.value(c.expiration_date - D)
             dte < 0 && continue                       # already expired on D
@@ -143,7 +143,7 @@ for D in DATES
         # while start=06-09 or end=06-10 both 403'd). Querying [D-4, D] and
         # filtering to Date(b.t)==D below keeps yesterday backfillable.
         symbols = unique!([c.symbol for (_, c) in bucketed])
-        closes  = Dict{String,Alpaca.Bar}()
+        closes  = Dict{String,AlpacaSDK.Bar}()
         for i in 1:BATCH_SIZE:length(symbols)
             chunk = symbols[i:min(i + BATCH_SIZE - 1, length(symbols))]
             bars  = get_option_bars(client, chunk, "1Day"; start = D - Day(4), finish = D)

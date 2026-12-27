@@ -3,7 +3,7 @@ using DataFrames: DataFrame, nrow
 using Dates: Date, DateTime
 
 @testset "v0.5 market: URLs" begin
-    c = Alpaca.AlpacaClient("https://paper-api.alpaca.markets/v2", "https://data.alpaca.markets/v2", "K", "S")
+    c = AlpacaSDK.AlpacaClient("https://paper-api.alpaca.markets/v2", "https://data.alpaca.markets/v2", "K", "S")
     @test url(c, MyNewsEndpointModel(symbols = ["AAPL"])) ==
           "https://data.alpaca.markets/v1beta1/news?symbols=AAPL&sort=desc&limit=50&include_content=false&exclude_contentless=false"
     @test url("http://h", MyNewsEndpointModel(symbols = ["AAPL", "MSFT"], start = Date(2026, 11, 2), finish = "2026-11-06",
@@ -42,20 +42,20 @@ end
     for model in (MyNewsEndpointModel(), MyMostActivesEndpointModel(), MyMoversEndpointModel(), MyCorporateActionsEndpointModel(),
                   MyLogoEndpointModel(symbol = "A"), MyFixedIncomeLatestPricesEndpointModel(isins = "A"),
                   MyFixedIncomeLatestQuotesEndpointModel(isins = "A"))
-        @test model isa Alpaca.AbstractAlpacaMarketDataEndpointModel
+        @test model isa AlpacaSDK.AbstractAlpacaMarketDataEndpointModel
     end
-    @test Alpaca._is_paginated(MyNewsEndpointModel()) == false
-    @test Alpaca._is_paginated(MyMostActivesEndpointModel()) == false
-    @test Alpaca._is_paginated(MyMoversEndpointModel()) == false
-    @test Alpaca._is_paginated(MyCorporateActionsEndpointModel()) == true
-    @test Alpaca._is_paginated(MyLogoEndpointModel(symbol = "A")) == false
-    @test Alpaca._is_paginated(MyFixedIncomeLatestPricesEndpointModel(isins = "A")) == false
+    @test AlpacaSDK._is_paginated(MyNewsEndpointModel()) == false
+    @test AlpacaSDK._is_paginated(MyMostActivesEndpointModel()) == false
+    @test AlpacaSDK._is_paginated(MyMoversEndpointModel()) == false
+    @test AlpacaSDK._is_paginated(MyCorporateActionsEndpointModel()) == true
+    @test AlpacaSDK._is_paginated(MyLogoEndpointModel(symbol = "A")) == false
+    @test AlpacaSDK._is_paginated(MyFixedIncomeLatestPricesEndpointModel(isins = "A")) == false
 end
 
 @testset "v0.5 market: news handler" begin
     body = """{"news":[{"id":127411699,"headline":"H1","author":"A1","created_at":"2026-11-20T15:00:00Z","updated_at":"2026-11-20T15:05:00Z","summary":"S1","content":"C1","url":"http://x/1","images":[],"symbols":["AAPL","MSFT"],"source":"benzinga"},
     {"id":2,"headline":"H2","author":"A2","created_at":"2026-11-19T10:00:00Z","updated_at":"2026-11-19T10:00:00Z","summary":"S2","url":"http://x/2","images":[],"symbols":[],"source":"x"}],"next_page_token":"n"}"""
-    df = Alpaca._default_handler(MyNewsEndpointModel, body)
+    df = AlpacaSDK._default_handler(MyNewsEndpointModel, body)
     @test names(df) == ["id", "created_at", "updated_at", "headline", "author", "source", "summary", "url", "symbols", "content"]
     @test df.id == [127411699, 2]
     @test df.created_at == [DateTime(2026, 11, 20, 15), DateTime(2026, 11, 19, 10)]
@@ -66,25 +66,25 @@ end
 
     # empty bodies give no rows, with the same columns -
     for empty_body in ("[]", """{"news":[],"next_page_token":null}""")
-        df = Alpaca._default_handler(MyNewsEndpointModel, empty_body)
+        df = AlpacaSDK._default_handler(MyNewsEndpointModel, empty_body)
         @test nrow(df) == 0
         @test names(df) == ["id", "created_at", "updated_at", "headline", "author", "source", "summary", "url", "symbols", "content"]
     end
 end
 
 @testset "v0.5 market: screener handlers" begin
-    df = Alpaca._default_handler(MyMostActivesEndpointModel,
+    df = AlpacaSDK._default_handler(MyMostActivesEndpointModel,
         """{"most_actives":[{"symbol":"AAPL","volume":1000,"trade_count":50},{"symbol":"TSLA","volume":900,"trade_count":70}],"last_updated":"2026-11-20T15:00:00Z"}""")
     @test names(df) == ["symbol", "volume", "trade_count"]
     @test df.symbol == ["AAPL", "TSLA"]
     @test df.volume == [1000, 900]
     @test df.trade_count == [50, 70]
-    df = Alpaca._default_handler(MyMostActivesEndpointModel, """{"most_actives":[],"last_updated":"x"}""")
+    df = AlpacaSDK._default_handler(MyMostActivesEndpointModel, """{"most_actives":[],"last_updated":"x"}""")
     @test nrow(df) == 0
     @test names(df) == ["symbol", "volume", "trade_count"]
 
     # gainers come first, then losers -
-    df = Alpaca._default_handler(MyMoversEndpointModel,
+    df = AlpacaSDK._default_handler(MyMoversEndpointModel,
         """{"gainers":[{"symbol":"A","price":10.5,"change":1.5,"percent_change":16.6},{"symbol":"B","price":5,"change":0.5,"percent_change":11}],
         "losers":[{"symbol":"C","price":3,"change":-1,"percent_change":-25}],"market_type":"stocks","last_updated":"x"}""")
     @test names(df) == ["direction", "symbol", "price", "change", "percent_change"]
@@ -93,7 +93,7 @@ end
     @test df.price == [10.5, 5.0, 3.0]
     @test df.change == [1.5, 0.5, -1.0]
     @test df.percent_change == [16.6, 11.0, -25.0]
-    df = Alpaca._default_handler(MyMoversEndpointModel, """{"gainers":[],"losers":[],"market_type":"stocks","last_updated":"x"}""")
+    df = AlpacaSDK._default_handler(MyMoversEndpointModel, """{"gainers":[],"losers":[],"market_type":"stocks","last_updated":"x"}""")
     @test nrow(df) == 0
     @test names(df) == ["direction", "symbol", "price", "change", "percent_change"]
 end
@@ -101,7 +101,7 @@ end
 @testset "v0.5 market: corporate actions handler" begin
     body = """{"corporate_actions":{"cash_dividends":[{"id":"d1","symbol":"AAPL","rate":0.25,"ex_date":"2026-11-07","process_date":"2026-11-14"}],
     "forward_splits":[{"id":"s1","symbol":"NVDA","new_rate":10,"old_rate":1,"ex_date":"2026-06-10"}]},"next_page_token":null}"""
-    df = Alpaca._default_handler(MyCorporateActionsEndpointModel, body)
+    df = AlpacaSDK._default_handler(MyCorporateActionsEndpointModel, body)
     @test df.type == ["cash_dividends", "forward_splits"]
     @test names(df)[1] == "type"
     @test df.symbol == ["AAPL", "NVDA"]
@@ -112,19 +112,19 @@ end
     @test ismissing(df[1, :new_rate])
 
     # a body with no matches gives no rows, with at least the type column -
-    df = Alpaca._default_handler(MyCorporateActionsEndpointModel, """{"corporate_actions":{},"next_page_token":null}""")
+    df = AlpacaSDK._default_handler(MyCorporateActionsEndpointModel, """{"corporate_actions":{},"next_page_token":null}""")
     @test nrow(df) == 0
     @test "type" in names(df)
 end
 
 @testset "v0.5 market: fixed income handlers" begin
-    df = Alpaca._default_handler(MyFixedIncomeLatestPricesEndpointModel,
+    df = AlpacaSDK._default_handler(MyFixedIncomeLatestPricesEndpointModel,
         """{"prices":{"US1":{"t":"2026-11-20T15:00:00Z","p":99.5,"ytm":4.1,"ytw":4.0},"US2":{"t":"2026-11-20T16:00:00Z","p":101,"ytm":3.9,"ytw":3.8}}}""")
     @test names(df) == ["isin", "t", "p", "ytm", "ytw"]
     @test df.isin == ["US1", "US2"]
     @test df.t == [DateTime(2026, 11, 20, 15), DateTime(2026, 11, 20, 16)]
     @test df.p == [99.5, 101.0]
-    df = Alpaca._default_handler(MyFixedIncomeLatestQuotesEndpointModel,
+    df = AlpacaSDK._default_handler(MyFixedIncomeLatestQuotesEndpointModel,
         """{"quotes":{"US1":{"t":"2026-11-20T15:00:00Z","bp":99,"bs":10,"ap":100,"as":20,"bytm":4.2,"aytm":4.0,"bytw":4.1,"aytw":3.9,"bms":"x","ams":"y"}}}""")
     @test df.isin == ["US1"]
     @test df.bp == [99.0]
@@ -133,7 +133,7 @@ end
     @test df.bms == ["x"]
     @test names(df)[1] == "isin"
     for (model, body) in ((MyFixedIncomeLatestPricesEndpointModel, """{"prices":{}}"""), (MyFixedIncomeLatestQuotesEndpointModel, """{"quotes":null}"""))
-        df = Alpaca._default_handler(model, body)
+        df = AlpacaSDK._default_handler(model, body)
         @test nrow(df) == 0
         @test names(df) == ["isin"]
     end

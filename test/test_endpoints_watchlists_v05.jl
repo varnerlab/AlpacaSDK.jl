@@ -18,26 +18,26 @@ using DataFrames: DataFrame
 end
 
 @testset "v0.5 watchlists: methods and bodies" begin
-    @test Alpaca._http_method(MyWatchlistsEndpointModel()) == "GET"
-    @test Alpaca._http_method(MyWatchlistEndpointModel(id = "w1")) == "GET"
-    @test Alpaca._http_method(MyCreateWatchlistEndpointModel(name = "tech")) == "POST"
-    @test Alpaca._http_method(MyUpdateWatchlistEndpointModel(id = "w1", symbols = ["AAPL"])) == "PUT"
-    @test Alpaca._http_method(MyAddWatchlistAssetEndpointModel(id = "w1", symbol = "AAPL")) == "POST"
-    @test Alpaca._http_method(MyRemoveWatchlistAssetEndpointModel(id = "w1", symbol = "AAPL")) == "DELETE"
-    @test Alpaca._http_method(MyDeleteWatchlistEndpointModel(id = "w1")) == "DELETE"
+    @test AlpacaSDK._http_method(MyWatchlistsEndpointModel()) == "GET"
+    @test AlpacaSDK._http_method(MyWatchlistEndpointModel(id = "w1")) == "GET"
+    @test AlpacaSDK._http_method(MyCreateWatchlistEndpointModel(name = "tech")) == "POST"
+    @test AlpacaSDK._http_method(MyUpdateWatchlistEndpointModel(id = "w1", symbols = ["AAPL"])) == "PUT"
+    @test AlpacaSDK._http_method(MyAddWatchlistAssetEndpointModel(id = "w1", symbol = "AAPL")) == "POST"
+    @test AlpacaSDK._http_method(MyRemoveWatchlistAssetEndpointModel(id = "w1", symbol = "AAPL")) == "DELETE"
+    @test AlpacaSDK._http_method(MyDeleteWatchlistEndpointModel(id = "w1")) == "DELETE"
 
-    @test Alpaca._request_body(MyCreateWatchlistEndpointModel(name = "tech", symbols = ["AAPL"])) ==
+    @test AlpacaSDK._request_body(MyCreateWatchlistEndpointModel(name = "tech", symbols = ["AAPL"])) ==
           Dict("name" => "tech", "symbols" => ["AAPL"])
-    @test Alpaca._request_body(MyCreateWatchlistEndpointModel(name = "tech")) == Dict("name" => "tech", "symbols" => String[])
-    @test Alpaca._request_body(MyCreateWatchlistEndpointModel(name = "tech", symbols = "AAPL")) ==
+    @test AlpacaSDK._request_body(MyCreateWatchlistEndpointModel(name = "tech")) == Dict("name" => "tech", "symbols" => String[])
+    @test AlpacaSDK._request_body(MyCreateWatchlistEndpointModel(name = "tech", symbols = "AAPL")) ==
           Dict("name" => "tech", "symbols" => ["AAPL"])
-    @test Alpaca._request_body(MyUpdateWatchlistEndpointModel(id = "w1", new_name = "x")) == Dict("name" => "x")
-    @test Alpaca._request_body(MyUpdateWatchlistEndpointModel(id = "w1", symbols = ["A", "B"])) == Dict("symbols" => ["A", "B"])
-    @test Alpaca._request_body(MyUpdateWatchlistEndpointModel(id = "w1", new_name = "x", symbols = "A")) ==
+    @test AlpacaSDK._request_body(MyUpdateWatchlistEndpointModel(id = "w1", new_name = "x")) == Dict("name" => "x")
+    @test AlpacaSDK._request_body(MyUpdateWatchlistEndpointModel(id = "w1", symbols = ["A", "B"])) == Dict("symbols" => ["A", "B"])
+    @test AlpacaSDK._request_body(MyUpdateWatchlistEndpointModel(id = "w1", new_name = "x", symbols = "A")) ==
           Dict("name" => "x", "symbols" => ["A"])
-    @test Alpaca._request_body(MyAddWatchlistAssetEndpointModel(id = "w1", symbol = "AAPL")) == Dict("symbol" => "AAPL")
-    @test Alpaca._request_body(MyDeleteWatchlistEndpointModel(id = "w1")) === nothing
-    @test Alpaca._request_body(MyRemoveWatchlistAssetEndpointModel(id = "w1", symbol = "AAPL")) === nothing
+    @test AlpacaSDK._request_body(MyAddWatchlistAssetEndpointModel(id = "w1", symbol = "AAPL")) == Dict("symbol" => "AAPL")
+    @test AlpacaSDK._request_body(MyDeleteWatchlistEndpointModel(id = "w1")) === nothing
+    @test AlpacaSDK._request_body(MyRemoveWatchlistAssetEndpointModel(id = "w1", symbol = "AAPL")) === nothing
 end
 
 @testset "v0.5 watchlists: argument errors" begin
@@ -56,24 +56,24 @@ end
     asset_a = """{"id":"a1","class":"us_equity","exchange":"NASDAQ","symbol":"AAPL","name":"Apple","status":"active","tradable":true,"marginable":true,"shortable":true,"easy_to_borrow":true,"fractionable":true}"""
     asset_b = """{"id":"b1","class":"us_equity","exchange":"NYSE","symbol":"IBM","status":"active","tradable":true}"""
     body = """{"id":"w1","account_id":"acc","name":"tech","created_at":"2026-11-20T15:00:00Z","updated_at":"2026-11-20T16:00:00Z","assets":[$asset_a,$asset_b]}"""
-    df = Alpaca._watchlist_table(body)
+    df = AlpacaSDK._watchlist_table(body)
     @test size(df, 1) == 2
     @test names(df)[1:3] == ["watchlist_id", "watchlist_name", "id"]
-    @test names(df)[3:end] == names(Alpaca._assets_table(Any[]))
+    @test names(df)[3:end] == names(AlpacaSDK._assets_table(Any[]))
     @test df.watchlist_id == ["w1", "w1"] && df.watchlist_name == ["tech", "tech"]
     @test df.symbol == ["AAPL", "IBM"]
     @test ismissing(df[2, :name])
 
     # a watchlist with no assets: zero rows, the same columns -
-    empty_df = Alpaca._watchlist_table("""{"id":"w1","account_id":"acc","name":"tech","created_at":"2026-11-20T15:00:00Z","updated_at":"2026-11-20T16:00:00Z","assets":[]}""")
+    empty_df = AlpacaSDK._watchlist_table("""{"id":"w1","account_id":"acc","name":"tech","created_at":"2026-11-20T15:00:00Z","updated_at":"2026-11-20T16:00:00Z","assets":[]}""")
     @test size(empty_df, 1) == 0
     @test names(empty_df) == names(df)
 
     # a missing assets field is also a watchlist with no assets -
-    @test size(Alpaca._watchlist_table("""{"id":"w1","name":"tech"}"""), 1) == 0
+    @test size(AlpacaSDK._watchlist_table("""{"id":"w1","name":"tech"}"""), 1) == 0
 
     # the list of watchlists: one row each, no assets -
-    lst = Alpaca._default_handler(MyWatchlistsEndpointModel,
+    lst = AlpacaSDK._default_handler(MyWatchlistsEndpointModel,
         """[{"id":"w1","account_id":"acc","name":"tech","created_at":"2026-11-20T15:00:00Z","updated_at":"2026-11-20T16:00:00Z"},{"id":"w2","account_id":"acc","name":"energy","created_at":"2026-11-21T15:00:00Z","updated_at":null}]""")
     @test size(lst) == (2, 5)
     @test lst.name == ["tech", "energy"]
@@ -83,9 +83,9 @@ end
     # each single-watchlist model uses the watchlist table -
     for model_type in (MyWatchlistEndpointModel, MyCreateWatchlistEndpointModel, MyUpdateWatchlistEndpointModel,
                        MyAddWatchlistAssetEndpointModel, MyRemoveWatchlistAssetEndpointModel)
-        @test isequal(Alpaca._default_handler(model_type, body), df)
+        @test isequal(AlpacaSDK._default_handler(model_type, body), df)
     end
-    @test Alpaca._default_handler(MyDeleteWatchlistEndpointModel, "") == DataFrame()
+    @test AlpacaSDK._default_handler(MyDeleteWatchlistEndpointModel, "") == DataFrame()
 end
 
 @testset "v0.5 watchlists: mock round trips" begin

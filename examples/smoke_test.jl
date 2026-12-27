@@ -3,7 +3,7 @@
 # Run from the project root:
 #   julia --project=. examples/smoke_test.jl
 
-using Alpaca
+using AlpacaSDK
 using Dates
 
 client = load_client()  # reads conf/apidata.toml

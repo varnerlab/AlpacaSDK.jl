@@ -75,7 +75,7 @@ function with_mock(f::Function, handler::Function)
     end
     try
         base = "http://127.0.0.1:$(port)"
-        client = Alpaca.AlpacaClient(base, base, "TEST_KEY_ID", "TEST_SECRET_KEY")
+        client = AlpacaSDK.AlpacaClient(base, base, "TEST_KEY_ID", "TEST_SECRET_KEY")
         f(client)
     finally
         Base.with_logger(Logging.NullLogger()) do

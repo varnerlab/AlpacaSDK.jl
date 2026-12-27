@@ -13,7 +13,7 @@
 #
 #   ALPACA_TEST_SYMBOL=SPY  ALPACA_TEST_QTY=1  julia --project=. examples/buy_sell_test.jl
 
-using Alpaca
+using AlpacaSDK
 using Dates
 
 const SYMBOL       = get(ENV, "ALPACA_TEST_SYMBOL", "AAPL")

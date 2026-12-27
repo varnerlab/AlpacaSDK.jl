@@ -1,6 +1,6 @@
 # Watchlists
 
-A watchlist is a named list of symbols that the account keeps. Every example on this page assumes `using Alpaca`, `using Dates`, and `client = load_client()`.
+A watchlist is a named list of symbols that the account keeps. Every example on this page assumes `using AlpacaSDK`, `using Dates`, and `client = load_client()`.
 
 | Model | What it reads or does |
 |---|---|

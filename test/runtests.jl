@@ -1,4 +1,4 @@
-using Alpaca
+using AlpacaSDK
 using Test
 using HTTP
 using JSON3
@@ -28,7 +28,7 @@ function Logging.handle_message(l::DropDepwarnLogger, args...; kwargs...)
 end
 global_logger(DropDepwarnLogger(global_logger()))
 
-@testset "Alpaca.jl" begin
+@testset "AlpacaSDK.jl" begin
     include("test_client.jl")
     include("test_account.jl")
     include("test_clock.jl")

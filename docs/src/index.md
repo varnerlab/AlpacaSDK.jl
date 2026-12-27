@@ -1,6 +1,6 @@
-# Alpaca.jl
+# AlpacaSDK.jl
 
-Alpaca.jl is a Julia package for the trading and market data APIs of [Alpaca](https://alpaca.markets). With an Alpaca paper account, it reads market data and places orders with simulated money at real market prices.
+AlpacaSDK.jl is a Julia package for the trading and market data APIs of [Alpaca](https://alpaca.markets). With an Alpaca paper account, it reads market data and places orders with simulated money at real market prices.
 
 Every Alpaca endpoint has a model type in this package. A model holds the settings of one request, and the call `api(client, model)` sends the request and returns the result as a `DataFrame`. The trading verbs `submit`, `cancel`, and `close` place and manage orders.
 
@@ -8,7 +8,7 @@ Every Alpaca endpoint has a model type in this package. A model holds the settin
 
 ```julia
 using Pkg
-Pkg.add(url = "https://github.com/varnerlab/alpaca-markets-sdk.git")
+Pkg.add(url = "https://github.com/varnerlab/AlpacaSDK.jl.git")
 ```
 
 ## Where to go next

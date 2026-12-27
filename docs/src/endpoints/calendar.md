@@ -1,6 +1,6 @@
 # Clock and calendars
 
-These models read whether a market is open and the days and hours it trades. Every example on this page assumes `using Alpaca`, `using Dates`, and `client = load_client()`.
+These models read whether a market is open and the days and hours it trades. Every example on this page assumes `using AlpacaSDK`, `using Dates`, and `client = load_client()`.
 
 | Model | What it reads or does |
 |---|---|

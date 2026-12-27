@@ -1,6 +1,6 @@
 # Assets and option contracts
 
-These models read what the account can trade: stocks, ETFs, and crypto pairs, and the option contracts on a stock. Every example on this page assumes `using Alpaca`, `using Dates`, and `client = load_client()`.
+These models read what the account can trade: stocks, ETFs, and crypto pairs, and the option contracts on a stock. Every example on this page assumes `using AlpacaSDK`, `using Dates`, and `client = load_client()`.
 
 | Model | What it reads or does |
 |---|---|

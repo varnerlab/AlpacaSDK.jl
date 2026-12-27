@@ -5,7 +5,7 @@ An `AlpacaStream` receives trades, quotes, and bars over a WebSocket while your 
 ## Example
 
 ```julia
-using Alpaca
+using AlpacaSDK
 
 client = load_client()
 stream = connect_market_stream(client; feed="iex")

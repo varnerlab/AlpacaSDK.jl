@@ -51,17 +51,17 @@ const _N_COVERED_CALL = MyMixedOrderModel(
 @testset "mixed: coverage check" begin
     short_shares = MyMixedOrderModel(equity = MyEquityOrderModel(symbol = "F", side = "buy", qty = 50),
                                      options = [MyOptionLegModel(symbol = "F261218C00012000", side = "sell")])
-    @test_throws ArgumentError Alpaca._check_coverage(short_shares, 1)
-    @test_throws ArgumentError Alpaca._check_coverage(_N_COVERED_CALL, 2)
+    @test_throws ArgumentError AlpacaSDK._check_coverage(short_shares, 1)
+    @test_throws ArgumentError AlpacaSDK._check_coverage(_N_COVERED_CALL, 2)
     by_notional = MyMixedOrderModel(equity = MyEquityOrderModel(symbol = "F", side = "buy", notional = 1200),
                                     options = [MyOptionLegModel(symbol = "F261218C00012000", side = "sell")])
-    @test_throws ArgumentError Alpaca._check_coverage(by_notional, 1)
+    @test_throws ArgumentError AlpacaSDK._check_coverage(by_notional, 1)
     selling = MyMixedOrderModel(equity = MyEquityOrderModel(symbol = "F", side = "sell", qty = 100),
                                 options = [MyOptionLegModel(symbol = "F261218C00012000", side = "sell")])
-    @test_throws ArgumentError Alpaca._check_coverage(selling, 1)
+    @test_throws ArgumentError AlpacaSDK._check_coverage(selling, 1)
     married_put = MyMixedOrderModel(equity = MyEquityOrderModel(symbol = "F", side = "buy", qty = 100),
                                     options = [MyOptionLegModel(symbol = "F261218P00010000", side = "buy")])
-    @test Alpaca._check_coverage(married_put, 1) === nothing
+    @test AlpacaSDK._check_coverage(married_put, 1) === nothing
 end
 
 @testset "mixed: submit sends shares, waits, then the call" begin
@@ -112,7 +112,7 @@ end
 end
 
 @testset "mixed: the sequence error prints each order" begin
-    order = Alpaca._parse_order(JSON3.read(JSON3.write(merge(_N_EQUITY_ORDER, Dict("id" => "eq-1")))))
+    order = AlpacaSDK._parse_order(JSON3.read(JSON3.write(merge(_N_EQUITY_ORDER, Dict("id" => "eq-1")))))
     text = sprint(showerror, AlpacaSequenceError("stopped", [order], nothing))
     @test occursin("eq-1", text) && occursin("accepted", text)
 end

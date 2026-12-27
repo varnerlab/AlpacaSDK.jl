@@ -24,7 +24,7 @@
 #   ALPACA_OPTION_TYPE=call                      # "call" | "put" | unset
 #   ALPACA_OUT_DIR=data/options-mm-dd-yy  (default: today, e.g. data/options-04-20-26)
 
-using Alpaca
+using AlpacaSDK
 using Dates
 
 # ── configuration ─────────────────────────────────────────────────────
@@ -69,7 +69,7 @@ println("  account: ", acct.status, "  cash=", acct.cash)
 # is enough to survive a Monday morning run or a market holiday.
 under_bars_map = get_bars(client, UNDERLYING, "1Day";
                           start = today_date - Day(7), finish = today_date)
-under_list = get(under_bars_map, UNDERLYING, Alpaca.Bar[])
+under_list = get(under_bars_map, UNDERLYING, AlpacaSDK.Bar[])
 if isempty(under_list)
     println("  !! no recent daily bars for ", UNDERLYING, " — aborting")
     exit(1)
@@ -119,7 +119,7 @@ function nearest_bucket(actual_dte::Integer, targets::Vector{Int}, tolerance::In
     return best_target
 end
 
-bucketed = Tuple{Int,Alpaca.OptionContract}[]
+bucketed = Tuple{Int,AlpacaSDK.OptionContract}[]
 for c in contracts
     dte = Dates.value(c.expiration_date - today_date)
     b   = nearest_bucket(dte, DTE_LADDER, DTE_TOLERANCE)
@@ -148,7 +148,7 @@ println("\n── fetching snapshots ──────────────�
 capture_ts = now(UTC)
 symbols = unique!([c.symbol for (_, c) in bucketed])
 nbatch  = cld(length(symbols), BATCH_SIZE)
-all_snaps = Dict{String,Alpaca.OptionSnapshot}()
+all_snaps = Dict{String,AlpacaSDK.OptionSnapshot}()
 
 for i in 1:BATCH_SIZE:length(symbols)
     chunk = symbols[i:min(i + BATCH_SIZE - 1, length(symbols))]

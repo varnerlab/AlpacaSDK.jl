@@ -57,24 +57,24 @@ end
 end
 
 @testset "api: _next_page_token" begin
-    @test Alpaca._next_page_token("{\"a\":1}") === nothing
-    @test Alpaca._next_page_token("{\"next_page_token\":null}") === nothing
-    @test Alpaca._next_page_token("{\"next_page_token\":\"\"}") === nothing
-    @test Alpaca._next_page_token("{\"next_page_token\":\"abc\"}") == "abc"
+    @test AlpacaSDK._next_page_token("{\"a\":1}") === nothing
+    @test AlpacaSDK._next_page_token("{\"next_page_token\":null}") === nothing
+    @test AlpacaSDK._next_page_token("{\"next_page_token\":\"\"}") === nothing
+    @test AlpacaSDK._next_page_token("{\"next_page_token\":\"abc\"}") == "abc"
 end
 
 @testset "api: _merge" begin
     a = DataFrame(x = [1], y = [2])
     b = DataFrame(x = [3], z = [4])
-    m = Alpaca._merge(a, b)
+    m = AlpacaSDK._merge(a, b)
     @test nrow(m) == 2
     @test Set(names(m)) == Set(["x", "y", "z"])
 
-    d = Alpaca._merge(Dict("A" => [1, 2], "B" => [3]), Dict("A" => [4], "C" => [5]))
+    d = AlpacaSDK._merge(Dict("A" => [1, 2], "B" => [3]), Dict("A" => [4], "C" => [5]))
     @test d == Dict("A" => [1, 2, 4], "B" => [3], "C" => [5])
 
-    s = Alpaca._merge(Dict("A" => 1, "B" => 2), Dict("A" => 9))
+    s = AlpacaSDK._merge(Dict("A" => 1, "B" => 2), Dict("A" => 9))
     @test s == Dict("A" => 9, "B" => 2)
 
-    @test Alpaca._merge([1, 2], [3]) == [1, 2, 3]
+    @test AlpacaSDK._merge([1, 2], [3]) == [1, 2, 3]
 end

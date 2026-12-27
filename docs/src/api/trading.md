@@ -2,7 +2,7 @@
 
 An order model says what to trade, and the verb says what to do with the order. `submit` opens each leg, `close` reverses each leg, and `roll` closes the old legs and opens the new legs. An option leg has no position intent, so the same vector of `MyOptionLegModel` values can be passed to `submit`, `close`, and `roll`.
 
-`close` adds methods to `Base.close` for an `AlpacaClient`, so `using Alpaca` does not clash with `Base.close`.
+`close` adds methods to `Base.close` for an `AlpacaClient`, so `using AlpacaSDK` does not clash with `Base.close`.
 
 | Call | What the call sends | Returns |
 |---|---|---|

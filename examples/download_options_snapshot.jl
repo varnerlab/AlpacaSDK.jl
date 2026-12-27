@@ -22,7 +22,7 @@
 #   ALPACA_OPTION_TYPE=call          # "call" | "put" | unset
 #   ALPACA_OUT_DIR=data/options
 
-using Alpaca
+using AlpacaSDK
 using Dates
 
 # ── configuration ─────────────────────────────────────────────────────
@@ -65,7 +65,7 @@ println("  ", UNDERLYING, " bid=", spot_quote.bid_price,
 # Fetch the underlying's most recent daily bar (close price for moneyness)
 under_bars_map = get_bars(client, UNDERLYING, "1Day";
                           start = today_date - Day(7), finish = today_date)
-under_list = get(under_bars_map, UNDERLYING, Alpaca.Bar[])
+under_list = get(under_bars_map, UNDERLYING, AlpacaSDK.Bar[])
 if isempty(under_list)
     println("  !! no recent daily bars for ", UNDERLYING, " — aborting")
     exit(1)
@@ -100,7 +100,7 @@ capture_ts = now(UTC)
 println("\n── fetching snapshots @ ", capture_ts, " UTC ──")
 symbols  = collect(keys(contract_by_symbol))
 nbatch   = cld(length(symbols), BATCH_SIZE)
-all_snaps = Dict{String,Alpaca.OptionSnapshot}()
+all_snaps = Dict{String,AlpacaSDK.OptionSnapshot}()
 
 for i in 1:BATCH_SIZE:length(symbols)
     chunk = symbols[i:min(i + BATCH_SIZE - 1, length(symbols))]

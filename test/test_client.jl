@@ -85,7 +85,7 @@ end
         close(io)
         c = load_client(path)
         @test c.trading_url == "https://paper-api.alpaca.markets/v2"
-        @test c.data_url == Alpaca.DEFAULT_DATA_URL
+        @test c.data_url == AlpacaSDK.DEFAULT_DATA_URL
         @test c.key_id == "ABC"
         @test c.secret_key == "XYZ"
     finally

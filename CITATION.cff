@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Please cite the version of this software used in your work."
+type: software
+title: "AlpacaSDK.jl: A Julia client for Alpaca market data and trading"
+authors:
+  - family-names: "Varner"
+    given-names: "Jeffrey"
+version: "0.5.0"
+repository-code: "https://github.com/varnerlab/AlpacaSDK.jl"
+license: MIT

@@ -1,6 +1,6 @@
 # Account
 
-These models read the paper account, change its settings, and read its history. Every example on this page assumes `using Alpaca`, `using Dates`, and `client = load_client()`.
+These models read the paper account, change its settings, and read its history. Every example on this page assumes `using AlpacaSDK`, `using Dates`, and `client = load_client()`.
 
 | Model | What it reads or does |
 |---|---|

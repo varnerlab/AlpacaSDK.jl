@@ -1,4 +1,4 @@
-module Alpaca
+module AlpacaSDK
 
 using HTTP
 using JSON3

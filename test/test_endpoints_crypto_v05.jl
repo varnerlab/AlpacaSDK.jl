@@ -3,7 +3,7 @@ using DataFrames: DataFrame, nrow
 using Dates: Date, DateTime
 
 @testset "v0.5 crypto: URLs" begin
-    c = Alpaca.AlpacaClient("https://paper-api.alpaca.markets/v2", "https://data.alpaca.markets/v2", "K", "S")
+    c = AlpacaSDK.AlpacaClient("https://paper-api.alpaca.markets/v2", "https://data.alpaca.markets/v2", "K", "S")
     @test url(c, MyCryptoBarsEndpointModel(symbols = ["BTC/USD"], timeframe = "1Hour")) ==
           "https://data.alpaca.markets/v1beta3/crypto/us/bars?symbols=BTC%2FUSD&timeframe=1Hour&limit=1000"
     @test url("http://h", MyCryptoBarsEndpointModel(symbols = ["BTC/USD", "ETH/USD"], timeframe = "1Day",
@@ -26,16 +26,16 @@ using Dates: Date, DateTime
 end
 
 @testset "v0.5 option codes: URLs and handlers" begin
-    c = Alpaca.AlpacaClient("https://paper-api.alpaca.markets/v2", "https://data.alpaca.markets/v2", "K", "S")
+    c = AlpacaSDK.AlpacaClient("https://paper-api.alpaca.markets/v2", "https://data.alpaca.markets/v2", "K", "S")
     @test url(c, MyOptionExchangesEndpointModel()) == "https://data.alpaca.markets/v1beta1/options/meta/exchanges"
     @test url(c, MyOptionConditionsEndpointModel()) == "https://data.alpaca.markets/v1beta1/options/meta/conditions/trade"
     @test url("http://h", MyOptionConditionsEndpointModel(ticktype = "quote")) == "http://h/options/meta/conditions/quote"
     @test_throws ArgumentError MyOptionConditionsEndpointModel(ticktype = "bar")
-    @test MyOptionExchangesEndpointModel() isa Alpaca.AbstractAlpacaOptionDataEndpointModel
-    df = Alpaca._default_handler(MyOptionExchangesEndpointModel, """{"A":"NYSE American","B":"BOX"}""")
+    @test MyOptionExchangesEndpointModel() isa AlpacaSDK.AbstractAlpacaOptionDataEndpointModel
+    df = AlpacaSDK._default_handler(MyOptionExchangesEndpointModel, """{"A":"NYSE American","B":"BOX"}""")
     @test df.code == ["A", "B"]
     @test df.name == ["NYSE American", "BOX"]
-    df = Alpaca._default_handler(MyOptionConditionsEndpointModel, """{"I":"Opening","J":"Rotation"}""")
+    df = AlpacaSDK._default_handler(MyOptionConditionsEndpointModel, """{"I":"Opening","J":"Rotation"}""")
     @test df.code == ["I", "J"]
 end
 
@@ -51,19 +51,19 @@ end
     for loc in ("us", "us-1", "us-2", "eu-1", "bs-1")
         @test MyCryptoSnapshotsEndpointModel(symbols = "A", loc = loc).loc == loc
     end
-    @test MyCryptoBarsEndpointModel(symbols = "A", timeframe = "1Day") isa Alpaca.AbstractAlpacaCryptoDataEndpointModel
+    @test MyCryptoBarsEndpointModel(symbols = "A", timeframe = "1Day") isa AlpacaSDK.AbstractAlpacaCryptoDataEndpointModel
     @test_throws UndefKeywordError MyCryptoBarsEndpointModel(symbols = "A")
-    @test Alpaca._is_paginated(MyCryptoBarsEndpointModel(symbols = "A", timeframe = "1Day")) == true
-    @test Alpaca._is_paginated(MyCryptoQuotesEndpointModel(symbols = "A")) == true
-    @test Alpaca._is_paginated(MyCryptoTradesEndpointModel(symbols = "A")) == true
-    @test Alpaca._is_paginated(MyCryptoLatestBarsEndpointModel(symbols = "A")) == false
-    @test Alpaca._is_paginated(MyCryptoLatestOrderbooksEndpointModel(symbols = "A")) == false
-    @test Alpaca._is_paginated(MyCryptoSnapshotsEndpointModel(symbols = "A")) == false
+    @test AlpacaSDK._is_paginated(MyCryptoBarsEndpointModel(symbols = "A", timeframe = "1Day")) == true
+    @test AlpacaSDK._is_paginated(MyCryptoQuotesEndpointModel(symbols = "A")) == true
+    @test AlpacaSDK._is_paginated(MyCryptoTradesEndpointModel(symbols = "A")) == true
+    @test AlpacaSDK._is_paginated(MyCryptoLatestBarsEndpointModel(symbols = "A")) == false
+    @test AlpacaSDK._is_paginated(MyCryptoLatestOrderbooksEndpointModel(symbols = "A")) == false
+    @test AlpacaSDK._is_paginated(MyCryptoSnapshotsEndpointModel(symbols = "A")) == false
 end
 
 @testset "v0.5 crypto: handlers" begin
     # the order book: bids first, then asks, each in response order -
-    df = Alpaca._default_handler(MyCryptoLatestOrderbooksEndpointModel,
+    df = AlpacaSDK._default_handler(MyCryptoLatestOrderbooksEndpointModel,
         """{"orderbooks":{"BTC/USD":{"t":"2026-11-20T15:00:00Z","b":[{"p":100.5,"s":0.25},{"p":100.4,"s":1}],"a":[{"p":100.6,"s":0.5}]}}}""")
     @test df.side == ["bid", "bid", "ask"]
     @test df.price == [100.5, 100.4, 100.6]
@@ -73,41 +73,41 @@ end
     @test names(df) == ["timestamp", "symbol", "side", "price", "size"]
 
     # two symbols keep their own bids and asks together -
-    df = Alpaca._default_handler(MyCryptoLatestOrderbooksEndpointModel,
+    df = AlpacaSDK._default_handler(MyCryptoLatestOrderbooksEndpointModel,
         """{"orderbooks":{"BTC/USD":{"t":"2026-11-20T15:00:00Z","b":[{"p":1,"s":1}],"a":[{"p":2,"s":1}]},"ETH/USD":{"t":"2026-11-20T15:00:01Z","b":[{"p":3,"s":1}],"a":[]}}}""")
     @test df.symbol == ["BTC/USD", "BTC/USD", "ETH/USD"]
     @test df.side == ["bid", "ask", "bid"]
 
     # no order books gives no rows, with the five columns -
     for body in ("""{"orderbooks":null}""", """{"orderbooks":{}}""")
-        df = Alpaca._default_handler(MyCryptoLatestOrderbooksEndpointModel, body)
+        df = AlpacaSDK._default_handler(MyCryptoLatestOrderbooksEndpointModel, body)
         @test nrow(df) == 0
         @test names(df) == ["timestamp", "symbol", "side", "price", "size"]
     end
 
     # a historical trade carries the taker side, which the table ignores -
-    df = Alpaca._default_handler(MyCryptoTradesEndpointModel,
+    df = AlpacaSDK._default_handler(MyCryptoTradesEndpointModel,
         """{"trades":{"BTC/USD":[{"t":"2026-11-20T15:00:00Z","p":100.5,"s":0.01,"i":9,"tks":"B"}]},"next_page_token":null}""")
     @test df.symbol == ["BTC/USD"]
     @test df.price == [100.5]
     @test df.id == [9]
 
-    df = Alpaca._default_handler(MyCryptoLatestQuotesEndpointModel,
+    df = AlpacaSDK._default_handler(MyCryptoLatestQuotesEndpointModel,
         """{"quotes":{"BTC/USD":{"ap":100.6,"as":0.5,"bp":100.5,"bs":0.25,"t":"2026-11-20T15:00:00Z"}}}""")
     @test df[1, :bid_price] == 100.5
     @test df[1, :ask_size] == 0.5
 
-    df = Alpaca._default_handler(MyCryptoLatestBarsEndpointModel,
+    df = AlpacaSDK._default_handler(MyCryptoLatestBarsEndpointModel,
         """{"bars":{"BTC/USD":{"t":"2026-11-20T15:00:00Z","o":1,"h":2,"l":0.5,"c":1.5,"v":10,"n":3,"vw":1.2}}}""")
     @test df.close == [1.5]
-    @test nrow(Alpaca._default_handler(MyCryptoLatestBarsEndpointModel, """{"bars":null}""")) == 0
+    @test nrow(AlpacaSDK._default_handler(MyCryptoLatestBarsEndpointModel, """{"bars":null}""")) == 0
 
-    df = Alpaca._default_handler(MyCryptoLatestTradesEndpointModel,
+    df = AlpacaSDK._default_handler(MyCryptoLatestTradesEndpointModel,
         """{"trades":{"BTC/USD":{"t":"2026-11-20T15:00:00Z","p":100.5,"s":0.01,"i":9,"tks":"S"}}}""")
     @test df.price == [100.5]
 
     # snapshots use camelCase keys -
-    df = Alpaca._default_handler(MyCryptoSnapshotsEndpointModel,
+    df = AlpacaSDK._default_handler(MyCryptoSnapshotsEndpointModel,
         """{"snapshots":{"BTC/USD":{"dailyBar":{"t":"2026-11-20T00:00:00Z","o":1,"h":2,"l":0.5,"c":1.75,"v":10,"n":3,"vw":1.2},
         "latestQuote":{"ap":100.6,"as":0.5,"bp":100.5,"bs":0.25,"t":"2026-11-20T15:00:00Z"},
         "latestTrade":{"t":"2026-11-20T15:00:00Z","p":100.55,"s":0.01,"i":9,"tks":"B"},

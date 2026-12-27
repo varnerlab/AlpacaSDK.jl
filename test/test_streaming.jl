@@ -5,7 +5,7 @@
 # subscription, live subscribe/unsubscribe deltas, and stop! on an
 # idle connection.
 
-using Alpaca: AlpacaStream, connect_market_stream, subscribe!, unsubscribe!,
+using AlpacaSDK: AlpacaStream, connect_market_stream, subscribe!, unsubscribe!,
               start!, stop!, isrunning, on_trade
 
 # ── Mock WebSocket server ────────────────────────────────────────────────
@@ -104,7 +104,7 @@ end
 
 # Build an AlpacaStream pointed at a mock URL.
 function _mock_stream(stream_url::AbstractString; feed::AbstractString = "iex")
-    client = Alpaca.AlpacaClient("http://unused", "http://unused",
+    client = AlpacaSDK.AlpacaClient("http://unused", "http://unused",
                                  "TEST_KEY", "TEST_SECRET")
     return connect_market_stream(client; feed = feed, stream_url = stream_url)
 end

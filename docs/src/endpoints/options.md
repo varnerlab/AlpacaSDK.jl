@@ -1,6 +1,6 @@
 # Option data
 
-These models read the prices of option contracts. To find the contracts on a stock, use the models on the [Assets and option contracts](assets.md) page. Every example on this page assumes `using Alpaca`, `using Dates`, and `client = load_client()`.
+These models read the prices of option contracts. To find the contracts on a stock, use the models on the [Assets and option contracts](assets.md) page. Every example on this page assumes `using AlpacaSDK`, `using Dates`, and `client = load_client()`.
 
 | Model | What it reads or does |
 |---|---|

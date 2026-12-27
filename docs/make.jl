@@ -1,19 +1,19 @@
 using Documenter
-using Alpaca
+using AlpacaSDK
 
-DocMeta.setdocmeta!(Alpaca, :DocTestSetup, :(using Alpaca); recursive = true)
+DocMeta.setdocmeta!(AlpacaSDK, :DocTestSetup, :(using AlpacaSDK); recursive = true)
 
 makedocs(;
-    modules  = [Alpaca],
-    sitename = "Alpaca.jl",
+    modules  = [AlpacaSDK],
+    sitename = "AlpacaSDK.jl",
     authors  = "Jeffrey Varner",
-    repo     = "github.com/varnerlab/alpaca-markets-sdk.git",
+    repo     = "github.com/varnerlab/AlpacaSDK.jl.git",
     format   = Documenter.HTML(;
         prettyurls = get(ENV, "CI", "false") == "true",
-        canonical  = "https://varnerlab.github.io/alpaca-markets-sdk",
+        canonical  = "https://varnerlab.github.io/AlpacaSDK.jl",
         edit_link  = "main",
         assets     = String[],
-        repolink   = "https://github.com/varnerlab/alpaca-markets-sdk",
+        repolink   = "https://github.com/varnerlab/AlpacaSDK.jl",
     ),
     pages = [
         "Home"            => "index.md",
@@ -43,7 +43,7 @@ makedocs(;
 )
 
 deploydocs(;
-    repo         = "github.com/varnerlab/alpaca-markets-sdk.git",
+    repo         = "github.com/varnerlab/AlpacaSDK.jl.git",
     devbranch    = "main",
     push_preview = true,
 )

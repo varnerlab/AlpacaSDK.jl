@@ -8,7 +8,7 @@ end
 
 # an order payload, parsed the way submit returns it -
 function _n_order(payload::Dict{String,Any})::Order
-    return Alpaca._parse_order(JSON3.read(JSON3.write(payload)))
+    return AlpacaSDK._parse_order(JSON3.read(JSON3.write(payload)))
 end
 
 # a filled order, parsed the way submit returns it -
@@ -93,11 +93,11 @@ end
         return HTTP.Response(200, "[{\"raw\":1}]")
     end
     with_mock(handler) do client
-        @test Alpaca._cancel_all_orders(client) == "[{\"raw\":1}]"
-        @test Alpaca._close_position(client, "AAPL") == "[{\"raw\":1}]"
-        @test Alpaca._close_position(client, "AAPL"; percentage = 50) == "[{\"raw\":1}]"
-        @test Alpaca._close_all_positions(client) == "[{\"raw\":1}]"
-        @test Alpaca._close_all_positions(client; cancel_orders = true) == "[{\"raw\":1}]"
+        @test AlpacaSDK._cancel_all_orders(client) == "[{\"raw\":1}]"
+        @test AlpacaSDK._close_position(client, "AAPL") == "[{\"raw\":1}]"
+        @test AlpacaSDK._close_position(client, "AAPL"; percentage = 50) == "[{\"raw\":1}]"
+        @test AlpacaSDK._close_all_positions(client) == "[{\"raw\":1}]"
+        @test AlpacaSDK._close_all_positions(client; cancel_orders = true) == "[{\"raw\":1}]"
     end
     @test all(log[i].method == "DELETE" for i in 1:5)
     @test log[1].target == "/orders"
@@ -136,7 +136,7 @@ end
         @test_throws ArgumentError roll(client, _N_SPREAD, far; qty = 0, limit_price = -0.10)
     end
     @test length(log) == 0
-    @test_throws ArgumentError Alpaca._opposite_side("Buy")
+    @test_throws ArgumentError AlpacaSDK._opposite_side("Buy")
 end
 
 @testset "close: a canceled order with a partial fill names the close by symbol" begin
@@ -236,7 +236,7 @@ end
 
 @testset "roll: the legs of a filled order" begin
     order = _n_filled_order(_N_MLEG_ORDER, "1")
-    legs = Alpaca._legs_from_order(order)
+    legs = AlpacaSDK._legs_from_order(order)
     @test legs isa Vector{MyOptionLegModel}
     @test length(legs) == 2
     @test legs[1].symbol == "AAPL261218C00200000"

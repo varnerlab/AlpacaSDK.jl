@@ -1,6 +1,6 @@
 # Records what every legacy call returns and sends. Run once against v0.3.1:
 #   julia --project=. test/golden/capture.jl
-using Alpaca
+using AlpacaSDK
 using HTTP
 using JSON3
 using Dates

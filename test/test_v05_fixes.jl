@@ -65,7 +65,7 @@ end
 
 @testset "portfolio history: null values are missing" begin
     body = """{"timestamp":[1763650800,1763737200],"equity":[100000,null],"profit_loss":[null,12.5],"profit_loss_pct":[0.0001,null],"base_value":null}"""
-    df = Alpaca._default_handler(MyPortfolioHistoryEndpointModel, body)
+    df = AlpacaSDK._default_handler(MyPortfolioHistoryEndpointModel, body)
     @test size(df) == (2, 5)
     @test df[1, :equity] == 100000.0 && ismissing(df[2, :equity])
     @test ismissing(df[1, :profit_loss]) && df[2, :profit_loss] == 12.5
@@ -74,10 +74,10 @@ end
     @test df[2, :timestamp] == DateTime(2025, 11, 21, 15)
 
     # an absent base_value is missing too, and a present one is kept -
-    df = Alpaca._default_handler(MyPortfolioHistoryEndpointModel,
+    df = AlpacaSDK._default_handler(MyPortfolioHistoryEndpointModel,
         """{"timestamp":[1763650800],"equity":[1],"profit_loss":[2],"profit_loss_pct":[3]}""")
     @test ismissing(df[1, :base_value])
-    df = Alpaca._default_handler(MyPortfolioHistoryEndpointModel,
+    df = AlpacaSDK._default_handler(MyPortfolioHistoryEndpointModel,
         """{"timestamp":[1763650800],"equity":[1],"profit_loss":[2],"profit_loss_pct":[3],"base_value":100000}""")
     @test df[1, :base_value] == 100000.0
 end
@@ -89,7 +89,7 @@ end
 
 @testset "clock: time columns are UTC DateTimes" begin
     body = """{"clocks":[{"market":{"acronym":"NYSE","timezone":"America/New_York"},"timestamp":"2026-11-20T15:00:00Z","is_market_day":true,"next_market_open":"2026-11-23T14:30:00Z","next_market_close":"2026-11-20T21:00:00Z","phase":"core","phase_until":"2026-11-20T21:00:00Z"}]}"""
-    df = Alpaca._default_handler(MyMarketClocksEndpointModel, body)
+    df = AlpacaSDK._default_handler(MyMarketClocksEndpointModel, body)
     @test df[1, :next_market_open] == DateTime(2026, 11, 23, 14, 30)
     @test df[1, :next_market_close] == DateTime(2026, 11, 20, 21)
     @test df[1, :phase_until] == DateTime(2026, 11, 20, 21)
@@ -97,20 +97,20 @@ end
 end
 
 @testset "order numbers: no exponent" begin
-    @test Alpaca._decimal_text(150.25) == "150.25"
-    @test Alpaca._decimal_text(10) == "10"
-    @test Alpaca._decimal_text(1.0) == "1.0"
-    @test Alpaca._decimal_text("0.5") == "0.5"
-    @test Alpaca._decimal_text(0.00001) == "0.00001"
-    @test Alpaca._decimal_text(2.5e-8) == "0.000000025"
-    @test Alpaca._decimal_text(1.0e20) == "100000000000000000000"
-    @test Alpaca._decimal_text(-1.5e-7) == "-0.00000015"
-    body = Alpaca._single_order_body("BTC/USD", 0.00001, "buy"; type = "limit", limit_price = 2.5e-8)
+    @test AlpacaSDK._decimal_text(150.25) == "150.25"
+    @test AlpacaSDK._decimal_text(10) == "10"
+    @test AlpacaSDK._decimal_text(1.0) == "1.0"
+    @test AlpacaSDK._decimal_text("0.5") == "0.5"
+    @test AlpacaSDK._decimal_text(0.00001) == "0.00001"
+    @test AlpacaSDK._decimal_text(2.5e-8) == "0.000000025"
+    @test AlpacaSDK._decimal_text(1.0e20) == "100000000000000000000"
+    @test AlpacaSDK._decimal_text(-1.5e-7) == "-0.00000015"
+    body = AlpacaSDK._single_order_body("BTC/USD", 0.00001, "buy"; type = "limit", limit_price = 2.5e-8)
     @test body["qty"] == "0.00001" && body["limit_price"] == "0.000000025"
-    body = Alpaca._single_order_body("AAPL", 10, "buy"; type = "limit", limit_price = 150.25)
+    body = AlpacaSDK._single_order_body("AAPL", 10, "buy"; type = "limit", limit_price = 150.25)
     @test body["qty"] == "10" && body["limit_price"] == "150.25"
     body = Dict{String,Any}()
-    Alpaca._add_order_class!(body, "bracket", 2.5e-8, 1.0e-5, 1.0e-5)
+    AlpacaSDK._add_order_class!(body, "bracket", 2.5e-8, 1.0e-5, 1.0e-5)
     @test body["take_profit"]["limit_price"] == "0.000000025"
     @test body["stop_loss"]["stop_price"] == "0.00001" && body["stop_loss"]["limit_price"] == "0.00001"
     @test MyReplaceOrderEndpointModel(id = "x", qty = 0.00001).qty == "0.00001"

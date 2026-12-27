@@ -3,7 +3,7 @@
 Every Alpaca endpoint has a model type, and a model holds the settings of one request. The call [`api`](@ref) sends the request and returns the result. The call [`url`](@ref) returns the URL of the request without sending it, so you can check a request before you send it.
 
 ```julia
-using Alpaca
+using AlpacaSDK
 using Dates
 
 client = load_client()

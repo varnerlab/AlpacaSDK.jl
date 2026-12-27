@@ -6,7 +6,7 @@ This page takes you from a new paper account to a placed and cancelled order. Yo
 
 ```julia
 using Pkg
-Pkg.add(url = "https://github.com/varnerlab/alpaca-markets-sdk.git")
+Pkg.add(url = "https://github.com/varnerlab/AlpacaSDK.jl.git")
 ```
 
 ## 2. Make a credentials file
@@ -27,7 +27,7 @@ Anyone with your keys can trade in your account. Keep the keys out of notebooks,
 ## 3. Read your account
 
 ```julia
-using Alpaca
+using AlpacaSDK
 using Dates
 
 client = load_client();

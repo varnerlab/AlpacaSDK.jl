@@ -1,6 +1,6 @@
 # News and other market data
 
-These models read news articles, the screener, corporate actions, company logos, and fixed income prices. A paper account without a market data subscription cannot read logos or fixed income prices. Every example on this page assumes `using Alpaca`, `using Dates`, and `client = load_client()`.
+These models read news articles, the screener, corporate actions, company logos, and fixed income prices. A paper account without a market data subscription cannot read logos or fixed income prices. Every example on this page assumes `using AlpacaSDK`, `using Dates`, and `client = load_client()`.
 
 | Model | What it reads or does |
 |---|---|

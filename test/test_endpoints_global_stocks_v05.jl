@@ -25,7 +25,7 @@ using Dates: Date, DateTime
 end
 
 @testset "v0.5 global stocks: base URL of a real client" begin
-    c = Alpaca.AlpacaClient("https://paper-api.alpaca.markets/v2", "https://data.alpaca.markets/v2", "K", "S")
+    c = AlpacaSDK.AlpacaClient("https://paper-api.alpaca.markets/v2", "https://data.alpaca.markets/v2", "K", "S")
     model = MyGlobalStockLatestQuotesEndpointModel(feed = "xetr", symbols = ["SAP:XETR"])
     @test url(c, model) ==
           "https://data.alpaca.markets/v3/stocks/xetr/latest/quotes?symbols=SAP%3AXETR"
@@ -43,18 +43,18 @@ end
         @test MyGlobalStockSnapshotsEndpointModel(feed = feed, symbols = "A").feed == feed
     end
     @test MyGlobalStockBarsEndpointModel(feed = "xetr", symbols = "A", timeframe = "1Day", start = "2026-11-02") isa
-          Alpaca.AbstractAlpacaGlobalStockDataEndpointModel
+          AlpacaSDK.AbstractAlpacaGlobalStockDataEndpointModel
     @test_throws UndefKeywordError MyGlobalStockBarsEndpointModel(feed = "xetr", symbols = "A", timeframe = "1Day")
-    @test Alpaca._is_paginated(MyGlobalStockBarsEndpointModel(feed = "xetr", symbols = "A", timeframe = "1Day", start = "2026-11-02")) == true
-    @test Alpaca._is_paginated(MyGlobalStockQuotesEndpointModel(feed = "xetr", symbols = "A", start = "2026-11-02")) == true
-    @test Alpaca._is_paginated(MyGlobalStockTradesEndpointModel(feed = "xetr", symbols = "A", start = "2026-11-02")) == true
-    @test Alpaca._is_paginated(MyGlobalStockLatestBarsEndpointModel(feed = "xetr", symbols = "A")) == false
-    @test Alpaca._is_paginated(MyGlobalStockSnapshotsEndpointModel(feed = "xetr", symbols = "A")) == false
+    @test AlpacaSDK._is_paginated(MyGlobalStockBarsEndpointModel(feed = "xetr", symbols = "A", timeframe = "1Day", start = "2026-11-02")) == true
+    @test AlpacaSDK._is_paginated(MyGlobalStockQuotesEndpointModel(feed = "xetr", symbols = "A", start = "2026-11-02")) == true
+    @test AlpacaSDK._is_paginated(MyGlobalStockTradesEndpointModel(feed = "xetr", symbols = "A", start = "2026-11-02")) == true
+    @test AlpacaSDK._is_paginated(MyGlobalStockLatestBarsEndpointModel(feed = "xetr", symbols = "A")) == false
+    @test AlpacaSDK._is_paginated(MyGlobalStockSnapshotsEndpointModel(feed = "xetr", symbols = "A")) == false
 end
 
 @testset "v0.5 global stocks: handlers" begin
     # latest quotes send their numbers as text -
-    df = Alpaca._default_handler(MyGlobalStockLatestQuotesEndpointModel,
+    df = AlpacaSDK._default_handler(MyGlobalStockLatestQuotesEndpointModel,
         """{"quotes":{"SAP:XETR":{"ap":"201.6","as":"5","bp":"201.5","bs":"10","t":"2026-11-20T15:00:00Z"}}}""")
     @test df.symbol == ["SAP:XETR"]
     @test df[1, :bid_price] == 201.5
@@ -62,20 +62,20 @@ end
     @test df[1, :ask_price] == 201.6
     @test df[1, :ask_size] == 5
 
-    df = Alpaca._default_handler(MyGlobalStockLatestTradesEndpointModel,
+    df = AlpacaSDK._default_handler(MyGlobalStockLatestTradesEndpointModel,
         """{"trades":{"SAP:XETR":{"i":7,"m":"X","p":201.55,"s":3,"t":"2026-11-20T15:00:00Z"}}}""")
     @test df.symbol == ["SAP:XETR"]
     @test df.price == [201.55]
     @test df.id == [7]
     @test ismissing(df[1, :exchange])
 
-    df = Alpaca._default_handler(MyGlobalStockLatestBarsEndpointModel,
+    df = AlpacaSDK._default_handler(MyGlobalStockLatestBarsEndpointModel,
         """{"bars":{"SAP:XETR":{"t":"2026-11-20T15:00:00Z","o":1,"h":2,"l":0.5,"c":1.5,"v":10,"n":3,"vw":1.2}}}""")
     @test df.close == [1.5]
-    @test nrow(Alpaca._default_handler(MyGlobalStockLatestBarsEndpointModel, """{"bars":null}""")) == 0
+    @test nrow(AlpacaSDK._default_handler(MyGlobalStockLatestBarsEndpointModel, """{"bars":null}""")) == 0
 
     # snapshots use snake_case keys -
-    df = Alpaca._default_handler(MyGlobalStockSnapshotsEndpointModel,
+    df = AlpacaSDK._default_handler(MyGlobalStockSnapshotsEndpointModel,
         """{"snapshots":{"SAP:XETR":{"daily_bar":{"t":"2026-11-20T00:00:00Z","o":1,"h":2,"l":0.5,"c":1.75,"v":10,"n":3,"vw":1.2},
         "latest_quote":{"ap":"201.6","as":"5","bp":"201.5","bs":"10","t":"2026-11-20T15:00:00Z"},
         "latest_trade":{"i":7,"p":201.55,"s":3,"t":"2026-11-20T15:00:00Z"},
@@ -87,10 +87,10 @@ end
     @test df[1, :prev_daily_bar_close] == 1.1
     @test df[1, :latest_quote_bid_price] == 201.5
     @test df[1, :latest_trade_price] == 201.55
-    @test names(df) == names(Alpaca._snapshots_table(Union{Missing,String}["A"], Any[Dict{Symbol,Any}()], false))
+    @test names(df) == names(AlpacaSDK._snapshots_table(Union{Missing,String}["A"], Any[Dict{Symbol,Any}()], false))
 
     # the camelCase default of _snapshots_table is unchanged -
-    df = Alpaca._default_handler(MyStockSnapshotsEndpointModel,
+    df = AlpacaSDK._default_handler(MyStockSnapshotsEndpointModel,
         """{"AAPL":{"dailyBar":{"t":"2026-11-20T00:00:00Z","o":1,"h":2,"l":0.5,"c":1.75,"v":10,"n":3,"vw":1.2}}}""")
     @test df[1, :daily_bar_close] == 1.75
 end

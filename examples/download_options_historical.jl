@@ -22,7 +22,7 @@
 # with one row per contract that printed on the observation date, plus
 # contract metadata (strike, expiration, call/put, actual DTE).
 
-using Alpaca
+using AlpacaSDK
 using Dates
 
 # ── configuration ─────────────────────────────────────────────────────
@@ -65,7 +65,7 @@ println("  ", UNDERLYING, " latest quote: bid=", underlying_quote.bid_price,
 # Fetch the underlying's daily bar on the observation date (close price)
 under_bars_map = get_bars(client, UNDERLYING, "1Day";
                           start = OBSERVATION, finish = OBSERVATION)
-under_list = get(under_bars_map, UNDERLYING, Alpaca.Bar[])
+under_list = get(under_bars_map, UNDERLYING, AlpacaSDK.Bar[])
 if isempty(under_list)
     println("  !! no daily bar for ", UNDERLYING, " on ", OBSERVATION, " — aborting")
     exit(1)
@@ -96,7 +96,7 @@ println("  found ", length(contracts), " contracts across ",
 # ── 2. Fetch daily bars for each contract on the observation date ────
 println("\n── fetching daily bars for ", OBSERVATION, " ──")
 symbols = [c.symbol for c in contracts]
-all_bars = Dict{String,Vector{Alpaca.Bar}}()
+all_bars = Dict{String,Vector{AlpacaSDK.Bar}}()
 nbatch   = cld(length(symbols), BATCH_SIZE)
 
 for i in 1:BATCH_SIZE:length(symbols)
@@ -122,7 +122,7 @@ open(out_path, "w") do io
     println(io, "symbol,underlying,expiration,type,strike,dte,",
                 "date,open,high,low,close,volume,trade_count,vwap,underlying_close")
     for c in contracts
-        bar_list = get(all_bars, c.symbol, Alpaca.Bar[])
+        bar_list = get(all_bars, c.symbol, AlpacaSDK.Bar[])
         if isempty(bar_list)
             push!(missing_contracts, c.symbol)
             continue

@@ -21,7 +21,7 @@ const _N_TRADE_COLUMNS = ["timestamp", "symbol", "price", "size", "exchange", "i
 
 @testset "handler: stock bars" begin
     body = JSON3.write(Dict("bars" => Dict("AAPL" => [_N_BAR_A, _N_BAR_B]), "next_page_token" => nothing))
-    df = Alpaca._default_handler(MyStockBarsEndpointModel, body)
+    df = AlpacaSDK._default_handler(MyStockBarsEndpointModel, body)
     @test names(df) == _N_BAR_COLUMNS
     @test df.symbol == ["AAPL", "AAPL"]
     @test df[1, :timestamp] == DateTime(2026, 11, 17, 14, 30)
@@ -33,28 +33,28 @@ end
 
 @testset "handler: bars rows follow the response order" begin
     body = """{"bars":{"MSFT":[{"t":"2026-11-17T14:30:00Z","c":1.0}],"AAPL":[{"t":"2026-11-17T14:30:00Z","c":2.0},{"t":"2026-11-17T14:31:00Z","c":3.0}]}}"""
-    df = Alpaca._default_handler(MyStockBarsEndpointModel, body)
+    df = AlpacaSDK._default_handler(MyStockBarsEndpointModel, body)
     @test df.symbol == ["MSFT", "AAPL", "AAPL"]
     @test df.close == [1.0, 2.0, 3.0]
 end
 
 @testset "handler: empty bars response keeps every column" begin
-    df = Alpaca._default_handler(MyStockBarsEndpointModel, JSON3.write(Dict("bars" => Dict(), "next_page_token" => nothing)))
+    df = AlpacaSDK._default_handler(MyStockBarsEndpointModel, JSON3.write(Dict("bars" => Dict(), "next_page_token" => nothing)))
     @test size(df) == (0, 9)
-    df2 = Alpaca._default_handler(MyStockBarsEndpointModel, JSON3.write(Dict("bars" => nothing)))
+    df2 = AlpacaSDK._default_handler(MyStockBarsEndpointModel, JSON3.write(Dict("bars" => nothing)))
     @test size(df2) == (0, 9)
-    df3 = Alpaca._default_handler(MyOptionBarsEndpointModel, JSON3.write(Dict("bars" => nothing)))
+    df3 = AlpacaSDK._default_handler(MyOptionBarsEndpointModel, JSON3.write(Dict("bars" => nothing)))
     @test size(df3) == (0, 9)
 end
 
 @testset "handler: stock quotes and trades" begin
-    dfq = Alpaca._default_handler(MyStockQuotesEndpointModel, JSON3.write(Dict("quotes" => Dict("AAPL" => [_N_QUOTE]))))
+    dfq = AlpacaSDK._default_handler(MyStockQuotesEndpointModel, JSON3.write(Dict("quotes" => Dict("AAPL" => [_N_QUOTE]))))
     @test names(dfq) == _N_QUOTE_COLUMNS
     @test dfq[1, :bid_price] == 200.1
     @test dfq[1, :ask_size] == 5
     @test dfq[1, :bid_exchange] == "V"
     @test dfq[1, :timestamp] == DateTime(2026, 11, 17, 14, 30, 0, 500)
-    dft = Alpaca._default_handler(MyStockTradesEndpointModel, JSON3.write(Dict("trades" => Dict("AAPL" => [_N_TRADE]))))
+    dft = AlpacaSDK._default_handler(MyStockTradesEndpointModel, JSON3.write(Dict("trades" => Dict("AAPL" => [_N_TRADE]))))
     @test names(dft) == _N_TRADE_COLUMNS
     @test dft[1, :price] == 200.15
     @test dft[1, :size] == 100
@@ -62,17 +62,17 @@ end
 end
 
 @testset "handler: latest stock bar, quote, and trade" begin
-    dfb = Alpaca._default_handler(MyStockLatestBarEndpointModel, JSON3.write(Dict("symbol" => "AAPL", "bar" => _N_BAR_A)))
+    dfb = AlpacaSDK._default_handler(MyStockLatestBarEndpointModel, JSON3.write(Dict("symbol" => "AAPL", "bar" => _N_BAR_A)))
     @test names(dfb) == _N_BAR_COLUMNS
     @test dfb.symbol == ["AAPL"]
     @test dfb[1, :open] == 200.5
-    dft = Alpaca._default_handler(MyStockLatestTradeEndpointModel, JSON3.write(Dict("symbol" => "AAPL", "trade" => _N_TRADE)))
+    dft = AlpacaSDK._default_handler(MyStockLatestTradeEndpointModel, JSON3.write(Dict("symbol" => "AAPL", "trade" => _N_TRADE)))
     @test names(dft) == _N_TRADE_COLUMNS
     @test dft.symbol == ["AAPL"]
 end
 
 @testset "handler: latest quote without symbol" begin
-    df = Alpaca._default_handler(MyStockLatestQuoteEndpointModel, JSON3.write(Dict("quote" => _N_QUOTE)))
+    df = AlpacaSDK._default_handler(MyStockLatestQuoteEndpointModel, JSON3.write(Dict("quote" => _N_QUOTE)))
     @test size(df, 1) == 1
     @test ismissing(df[1, :symbol])
     @test df[1, :ask_price] == 200.2
@@ -81,7 +81,7 @@ end
 @testset "handler: stock snapshots" begin
     body = JSON3.write(Dict("AAPL" => Dict("latestTrade" => _N_TRADE, "latestQuote" => _N_QUOTE,
         "minuteBar" => _N_BAR_A)))
-    df = Alpaca._default_handler(MyStockSnapshotsEndpointModel, body)
+    df = AlpacaSDK._default_handler(MyStockSnapshotsEndpointModel, body)
     @test names(df)[1] == "symbol"
     @test names(df)[2:7] == ["latest_trade_timestamp", "latest_trade_price", "latest_trade_size",
         "latest_trade_exchange", "latest_trade_id", "latest_quote_timestamp"]
@@ -96,19 +96,19 @@ end
 
 @testset "handler: option bars, quotes, and trades" begin
     sym = "SPY261218P00500000"
-    dfb = Alpaca._default_handler(MyOptionBarsEndpointModel, JSON3.write(Dict("bars" => Dict(sym => [_N_BAR_A, _N_BAR_B]))))
+    dfb = AlpacaSDK._default_handler(MyOptionBarsEndpointModel, JSON3.write(Dict("bars" => Dict(sym => [_N_BAR_A, _N_BAR_B]))))
     @test names(dfb) == _N_BAR_COLUMNS
     @test dfb.symbol == [sym, sym]
-    dft = Alpaca._default_handler(MyOptionTradesEndpointModel, JSON3.write(Dict("trades" => Dict(sym => [_N_TRADE]))))
+    dft = AlpacaSDK._default_handler(MyOptionTradesEndpointModel, JSON3.write(Dict("trades" => Dict(sym => [_N_TRADE]))))
     @test names(dft) == _N_TRADE_COLUMNS
     @test dft[1, :symbol] == sym
 end
 
 @testset "handler: latest option quote and trade" begin
-    dfq = Alpaca._default_handler(MyOptionLatestQuoteEndpointModel, JSON3.write(Dict("quotes" => Dict("SPY261218P00500000" => _N_QUOTE))))
+    dfq = AlpacaSDK._default_handler(MyOptionLatestQuoteEndpointModel, JSON3.write(Dict("quotes" => Dict("SPY261218P00500000" => _N_QUOTE))))
     @test names(dfq) == _N_QUOTE_COLUMNS
     @test dfq[1, :symbol] == "SPY261218P00500000"
-    dft = Alpaca._default_handler(MyOptionLatestTradeEndpointModel, JSON3.write(Dict("trades" => Dict("SPY261218P00500000" => _N_TRADE))))
+    dft = AlpacaSDK._default_handler(MyOptionLatestTradeEndpointModel, JSON3.write(Dict("trades" => Dict("SPY261218P00500000" => _N_TRADE))))
     @test names(dft) == _N_TRADE_COLUMNS
     @test dft[1, :price] == 200.15
 end
@@ -116,8 +116,8 @@ end
 @testset "handler: option snapshots accept both shapes" begin
     wrapped = JSON3.write(Dict("snapshots" => Dict("SPY261218P00500000" => _N_SNAP_WITH_GREEKS)))
     bare = JSON3.write(Dict("SPY261218P00500000" => _N_SNAP_WITH_GREEKS))
-    df1 = Alpaca._default_handler(MyOptionSnapshotsEndpointModel, wrapped)
-    df2 = Alpaca._default_handler(MyOptionSnapshotsEndpointModel, bare)
+    df1 = AlpacaSDK._default_handler(MyOptionSnapshotsEndpointModel, wrapped)
+    df2 = AlpacaSDK._default_handler(MyOptionSnapshotsEndpointModel, bare)
     @test size(df1) == (1, 1 + 5 + 7 + 8 + 8 + 8 + 6)
     @test names(df1)[end-5:end] == ["implied_volatility", "delta", "gamma", "theta", "vega", "rho"]
     @test df1[1, :implied_volatility] == 0.31
@@ -127,7 +127,7 @@ end
 
 @testset "handler: option chain flattens greeks" begin
     body = """{"snapshots":{"SPY261218P00500000":{"latestQuote":{"t":"2026-11-17T14:30:00Z","bp":1.0,"ap":1.2},"impliedVolatility":0.31,"greeks":{"delta":-0.42,"gamma":0.03,"theta":-0.05,"vega":0.11,"rho":-0.02}},"SPY261218C00600000":{"latestQuote":{"bp":2.0,"ap":2.2}}},"next_page_token":null}"""
-    df = Alpaca._default_handler(MyOptionChainEndpointModel, body)
+    df = AlpacaSDK._default_handler(MyOptionChainEndpointModel, body)
     @test size(df, 1) == 2
     @test df[df.symbol .== "SPY261218P00500000", :delta] == [-0.42]
     @test ismissing(df[df.symbol .== "SPY261218C00600000", :delta][1])
@@ -152,7 +152,7 @@ const _N_SNAP_COLUMNS_GREEKS = vcat(_N_SNAP_COLUMNS, ["implied_volatility", "del
             (MyOptionLatestQuoteEndpointModel, "quotes", _N_QUOTE_COLUMNS),
             (MyOptionLatestTradeEndpointModel, "trades", _N_TRADE_COLUMNS)]
         for body in ["{\"$key\":{}}", "{\"$key\":null}", "{}"]
-            df = Alpaca._default_handler(model, body)
+            df = AlpacaSDK._default_handler(model, body)
             @test size(df, 1) == 0
             @test names(df) == columns
         end
@@ -163,7 +163,7 @@ const _N_SNAP_COLUMNS_GREEKS = vcat(_N_SNAP_COLUMNS, ["implied_volatility", "del
             (MyStockLatestBarEndpointModel, "bar", _N_BAR_COLUMNS), (MyStockLatestQuoteEndpointModel, "quote", _N_QUOTE_COLUMNS),
             (MyStockLatestTradeEndpointModel, "trade", _N_TRADE_COLUMNS)]
         for body in ["{\"symbol\":\"AAPL\",\"$key\":null}", "{\"symbol\":\"AAPL\"}"]
-            df = Alpaca._default_handler(model, body)
+            df = AlpacaSDK._default_handler(model, body)
             @test size(df, 1) == 0
             @test names(df) == columns
         end
@@ -172,11 +172,11 @@ const _N_SNAP_COLUMNS_GREEKS = vcat(_N_SNAP_COLUMNS, ["implied_volatility", "del
     # snapshots, stock and option -
     @test length(_N_SNAP_COLUMNS) == 37
     for body in ["{}", "{\"snapshots\":{}}", "{\"snapshots\":null}"]
-        df = Alpaca._default_handler(MyStockSnapshotsEndpointModel, body)
+        df = AlpacaSDK._default_handler(MyStockSnapshotsEndpointModel, body)
         @test size(df, 1) == 0
         @test names(df) == _N_SNAP_COLUMNS
         for model in [MyOptionSnapshotsEndpointModel, MyOptionChainEndpointModel]
-            df = Alpaca._default_handler(model, body)
+            df = AlpacaSDK._default_handler(model, body)
             @test size(df, 1) == 0
             @test names(df) == _N_SNAP_COLUMNS_GREEKS
         end

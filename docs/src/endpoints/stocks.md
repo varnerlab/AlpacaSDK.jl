@@ -1,6 +1,6 @@
 # Stock data
 
-These models read the prices of US stocks and of stocks on non-US exchanges. A bar summarizes the trades of one time interval, a quote is the best bid price and ask price at one time, and a trade is one fill. Every example on this page assumes `using Alpaca`, `using Dates`, and `client = load_client()`.
+These models read the prices of US stocks and of stocks on non-US exchanges. A bar summarizes the trades of one time interval, a quote is the best bid price and ask price at one time, and a trade is one fill. Every example on this page assumes `using AlpacaSDK`, `using Dates`, and `client = load_client()`.
 
 | Model | What it reads or does |
 |---|---|

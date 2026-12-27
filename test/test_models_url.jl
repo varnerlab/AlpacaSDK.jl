@@ -30,12 +30,12 @@ end
 end
 
 @testset "url: client picks the base URL" begin
-    c = Alpaca.AlpacaClient("https://paper-api.alpaca.markets/v2", "https://data.alpaca.markets/v2", "K", "S")
+    c = AlpacaSDK.AlpacaClient("https://paper-api.alpaca.markets/v2", "https://data.alpaca.markets/v2", "K", "S")
     @test url(c, MyClockEndpointModel()) == "https://paper-api.alpaca.markets/v2/clock"
     @test startswith(url(c, MyStockSnapshotsEndpointModel(symbols = "AAPL")), "https://data.alpaca.markets/v2/stocks/snapshots")
     @test startswith(url(c, MyOptionSnapshotsEndpointModel(symbols = "X")), "https://data.alpaca.markets/v1beta1/options/snapshots")
-    @test Alpaca._is_paginated(MyStockBarsEndpointModel(symbols = "A", timeframe = "1Day", start = "2025-01-01")) == true
-    @test Alpaca._is_paginated(MyAccountEndpointModel()) == false
+    @test AlpacaSDK._is_paginated(MyStockBarsEndpointModel(symbols = "A", timeframe = "1Day", start = "2025-01-01")) == true
+    @test AlpacaSDK._is_paginated(MyAccountEndpointModel()) == false
 end
 
 @testset "url: remaining trading models" begin
@@ -93,7 +93,7 @@ end
           MyOptionContractsEndpointModel(underlying_symbols = "A"),
           MyOptionChainEndpointModel(underlying = "A")]
     for m in ms
-        @test Alpaca._is_paginated(m)
+        @test AlpacaSDK._is_paginated(m)
         @test occursin('?', url("http://h", m))
     end
 end
