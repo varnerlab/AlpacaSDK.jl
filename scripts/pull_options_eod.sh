@@ -1,7 +1,7 @@
 #!/bin/bash
 #
 # pull_options_eod.sh — End-of-day options ladder pull for the 31 canonical
-# tickers used by the per-ticker NN IV model (see needed_data.md).
+# tickers used by the per-ticker NN IV model.
 #
 # Invoked by cron at 16:30 ET on weekdays (see setup_cron.sh). Bails on
 # market holidays via Alpaca's /calendar endpoint. One CSV per ticker

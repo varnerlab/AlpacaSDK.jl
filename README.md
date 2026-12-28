@@ -8,6 +8,8 @@ AlpacaSDK.jl is a Julia package for the trading and market data APIs of [Alpaca]
 
 Every Alpaca endpoint has a model type in this package. A model holds the settings of one request, and the call `api(client, model)` sends the request and returns the result as a `DataFrame`. The trading verbs `submit`, `cancel`, and `close` place and manage orders.
 
+[AlpacaMarkets.jl](https://github.com/dm13450/AlpacaMarkets.jl) offers functions such as `stock_bars` and `get_orders` for market data and trading. AlpacaSDK uses endpoint models across these operations and also covers option chains, multi-leg orders and streaming data.
+
 ## Install
 
 The package needs Julia 1.10 or later.
@@ -46,6 +48,22 @@ bars = api(client, model);
 order = submit(client, MyEquityOrderModel(symbol = "SPY", side = "buy", qty = 1);
     type = "limit", limit_price = 500.0);
 cancel(client, order);
+```
+
+## Using multiple SDKs
+
+The Varnerlab SDKs deliberately use the same names for common operations. Each module defines its own `url` and `api` functions. When you use several SDKs together, `import` the modules and qualify each call so Julia knows which function to use.
+
+This example builds two request URLs without sending either request. The FRED key is a placeholder. Keep URLs containing a real key private.
+
+```julia
+import AlpacaSDK, FredSDK
+
+clock = AlpacaSDK.MyClockEndpointModel()
+AlpacaSDK.url("https://paper-api.alpaca.markets/v2", clock)
+
+series = FredSDK.MyFredSeriesEndpointModel(apikey = "example", series_id = "GDP")
+FredSDK.url("https://api.stlouisfed.org", series)
 ```
 
 ## Documentation
