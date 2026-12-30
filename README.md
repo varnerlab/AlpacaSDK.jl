@@ -50,6 +50,12 @@ order = submit(client, MyEquityOrderModel(symbol = "SPY", side = "buy", qty = 1)
 cancel(client, order);
 ```
 
+## AI assistants
+
+AlpacaSDK includes a Model Context Protocol (MCP) server with 74 tools for paper accounts only. Start by asking for the market clock and the latest SPY quote. Review each proposed write in your host before approving it.
+
+See the [MCP setup guide](alpaca-mcp/README.md) for Claude Code, Codex and other stdio hosts.
+
 ## Using multiple SDKs
 
 The Varnerlab SDKs deliberately use the same names for common operations. Each module defines its own `url` and `api` functions. When you use several SDKs together, `import` the modules and qualify each call so Julia knows which function to use.

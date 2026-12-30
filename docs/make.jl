@@ -18,6 +18,7 @@ makedocs(;
     pages = [
         "Home"            => "index.md",
         "Getting Started" => "getting_started.md",
+        "MCP server" => "mcp.md",
         "Endpoints"       => [
             "Account"                     => "endpoints/account.md",
             "Clock and calendars"         => "endpoints/calendar.md",

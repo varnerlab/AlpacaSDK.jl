@@ -5,6 +5,6 @@ title: "AlpacaSDK.jl: A Julia client for Alpaca market data and trading"
 authors:
   - family-names: "Varner"
     given-names: "Jeffrey"
-version: "0.5.0"
+version: "0.5.1"
 repository-code: "https://github.com/varnerlab/AlpacaSDK.jl"
 license: MIT

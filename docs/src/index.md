@@ -18,3 +18,7 @@ Pkg.add(url = "https://github.com/varnerlab/AlpacaSDK.jl.git")
 - The **Reference** pages cover the client, `api` and its pages, the trading verbs, streaming, and errors. The [Legacy API](api/legacy.md) page lists the replacement for each function of versions before 0.4.0.
 
 This package is not affiliated with Alpaca Securities LLC.
+
+## AI assistants
+
+AlpacaSDK includes a Model Context Protocol (MCP) server with 74 tools for paper accounts only. [Connect an MCP host](mcp.md).

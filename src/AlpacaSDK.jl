@@ -97,4 +97,20 @@ export get_account, get_clock, get_calendar,
 export Account, OrderLeg, Position, Asset, Bar, Quote, Trade, MarketClock,
        CalendarDay, OptionContract, OptionGreeks, OptionSnapshot
 
+
+include(joinpath(@__DIR__, "..", "alpaca-mcp", "src", "AlpacaMCP.jl"))
+
+"""
+    AlpacaSDK.serve_mcp(; credentials = ..., input = stdin, output = stdout)
+
+Start the Model Context Protocol server on standard input and output. Only a paper trading account is accepted.
+Set `ALPACA_CREDENTIALS` to a TOML file path or use `conf/apidata.toml` in the working directory.
+With no credentials the host can still list the available tools.
+"""
+function serve_mcp(; credentials = get(ENV, "ALPACA_CREDENTIALS", ""), input::IO = stdin, output::IO = stdout)
+    path = isempty(credentials) ? joinpath("conf", "apidata.toml") : expanduser(credentials)
+    config = AlpacaMCP.load_server_configuration(path)
+    server = AlpacaMCP.build_alpaca_server(config)
+    AlpacaMCP.serve(server; input = input, output = output)
+end
 end # module
