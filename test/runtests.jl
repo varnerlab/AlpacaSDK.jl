@@ -61,4 +61,5 @@ global_logger(DropDepwarnLogger(global_logger()))
     include("test_endpoints_market_v05.jl")
     include("test_live_v05.jl")
     include("test_v05_fixes.jl")
+    include("test_mcp.jl")
 end

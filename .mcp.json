@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "alpaca": {
+      "command": "julia",
+      "args": ["--startup-file=no", "--project=.", "alpaca-mcp/server.jl"]
+    }
+  }
+}
