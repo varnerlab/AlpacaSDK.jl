@@ -8,7 +8,7 @@ Every Alpaca endpoint has a model type in this package. A model holds the settin
 
 ```julia
 using Pkg
-Pkg.add(url = "https://github.com/varnerlab/AlpacaSDK.jl.git")
+Pkg.add("AlpacaSDK")
 ```
 
 ## Where to go next

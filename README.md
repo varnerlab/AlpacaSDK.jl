@@ -16,7 +16,7 @@ The package needs Julia 1.10 or later.
 
 ```julia
 using Pkg
-Pkg.add(url = "https://github.com/varnerlab/AlpacaSDK.jl.git")
+Pkg.add("AlpacaSDK")
 ```
 
 If you previously installed this project as `Alpaca`, remove that dependency from your environment before adding `AlpacaSDK`. Update `using Alpaca` to `using AlpacaSDK` and change any `Alpaca.` prefixes to `AlpacaSDK.`. To keep the old import while migrating, pin the [pre-rename revision](https://github.com/varnerlab/AlpacaSDK.jl/tree/399a8545debadef96522bbaa8cc3eec6edcc7cb1) with `rev = "399a8545debadef96522bbaa8cc3eec6edcc7cb1"` in the URL-based install command.

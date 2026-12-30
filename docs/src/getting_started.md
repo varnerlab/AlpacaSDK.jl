@@ -6,7 +6,7 @@ This page takes you from a new paper account to a placed and cancelled order. Yo
 
 ```julia
 using Pkg
-Pkg.add(url = "https://github.com/varnerlab/AlpacaSDK.jl.git")
+Pkg.add("AlpacaSDK")
 ```
 
 ## 2. Make a credentials file
